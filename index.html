@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mencocokkan Bentuk Hewan - Game Edukasi Anak</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+    background: #87CEEB;
+  }
+
+  /* Latar Belakang Alam Multi-Habitat */
+  #world-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+    background: linear-gradient(180deg, #64B5F6 0%, #B3E5FC 48%, #E1F5FE 55%);
+  }
+
+  #world-bg svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Kontainer Utama Aplikasi */
+  #app {
+    position: relative;
+    z-index: 20;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen {
+    display: none;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.98); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Tombol Suara */
+  .top-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    z-index: 30;
+  }
+
+  .badge-pill {
+    background: rgba(255, 255, 255, 0.92);
+    border: 3px solid #FFB74D;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-weight: 800;
+    font-size: 14px;
+    color: #E65100;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+  }
+
+  .icon-btn {
+    background: #FFFFFF;
+    border: 3px solid #4FC3F7;
+    border-radius: 50%;
+    width: 46px;
+    height: 46px;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 0 #0288D1;
+    transition: transform 0.1s;
+  }
+
+  .icon-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0288D1;
+  }
+
+  /* LAYAR AWAL */
+  .start-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    margin: auto 0;
+  }
+
+  .title-card {
+    background: linear-gradient(180deg, #FFFDE7 0%, #FFF9C4 100%);
+    border: 5px solid #FF9800;
+    border-radius: 28px;
+    padding: 18px 22px;
+    box-shadow: 0 8px 0 #E65100, 0 14px 24px rgba(0,0,0,0.2);
+    width: 100%;
+  }
+
+  .title-sub {
+    font-size: 13px;
+    font-weight: 800;
+    color: #2E7D32;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .title-main {
+    font-size: 28px;
+    line-height: 1.15;
+    font-weight: 900;
+    color: #E65100;
+    text-shadow: 2px 2px 0 #FFE082;
+  }
+
+  .habitat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .chip {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .chip.darat { background: #43A047; }
+  .chip.udara { background: #039BE5; }
+  .chip.amfibi { background: #00897B; }
+  .chip.laut { background: #1E88E5; }
+
+  .preview-box {
+    width: 150px;
+    height: 150px;
+    background: rgba(255,255,255,0.92);
+    border: 5px solid #81C784;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 0 #388E3C;
+    animation: floatAnim 2.8s ease-in-out infinite;
+  }
+
+  @keyframes floatAnim {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .btn-play {
+    position: relative;
+    z-index: 40;
+    background: linear-gradient(180deg, #66BB6A 0%, #43A047 100%);
+    border: 5px solid #FFFFFF;
+    border-radius: 999px;
+    padding: 16px 38px;
+    font-size: 22px;
+    font-weight: 900;
+    color: #FFFFFF;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 7px 0 #1B5E20, 0 12px 20px rgba(0,0,0,0.25);
+    transition: transform 0.1s;
+    width: 88%;
+    max-width: 320px;
+  }
+
+  .btn-play:active {
+    transform: translateY(5px);
+    box-shadow: 0 2px 0 #1B5E20;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1B5E20;
+    background: rgba(255,255,255,0.85);
+    padding: 6px 12px;
+    border-radius: 14px;
+  }
+
+  /* LAYAR BERMAIN */
+  .game-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stat-pill {
+    background: #FFFFFF;
+    border: 3px solid #FFB74D;
+    border-radius: 16px;
+    padding: 6px 12px;
+    font-weight: 900;
+    font-size: 15px;
+    color: #4E342E;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.12);
+  }
+
+  .silhouette-stage {
+    background: rgba(255, 255, 255, 0.94);
+    border: 5px solid #FFCA28;
+    border-radius: 28px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 0 #F57F17, 0 12px 24px rgba(0,0,0,0.16);
+    flex: 1;
+    max-height: 310px;
+    margin: 10px 0;
+    position: relative;
+  }
+
+  .habitat-tag {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    color: #fff;
+    background: #43A047;
+  }
+
+  .btn-speak {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: #FFF3E0;
+    border: 2px solid #FF9800;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #E65100;
+    cursor: pointer;
+  }
+
+  .silhouette-box {
+    width: 185px;
+    height: 185px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 14px;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .silhouette-box.revealed {
+    transform: scale(1.1);
+  }
+
+  .feedback-banner {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 900;
+    color: #1B5E20;
+    background: rgba(255,255,255,0.92);
+    border-radius: 16px;
+    padding: 6px 14px;
+    text-align: center;
+    border: 3px solid #A5D6A7;
+  }
+
+  .feedback-banner.wrong {
+    color: #C62828;
+    border-color: #EF9A9A;
+    background: #FFEBEE;
+  }
+
+  .feedback-banner.correct {
+    color: #1B5E20;
+    border-color: #66BB6A;
+    background: #E8F5E9;
+  }
+
+  /* 3 Pilihan Kartu */
+  .choices-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    padding-bottom: 4px;
+  }
+
+  .choice-card {
+    background: #FFFFFF;
+    border: 4px solid #4FC3F7;
+    border-radius: 22px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #0288D1;
+    transition: transform 0.12s, border-color 0.2s, background 0.2s;
+  }
+
+  .choice-card:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #0288D1;
+  }
+
+  .choice-card.wrong-shake {
+    animation: shakeAnim 0.4s ease;
+    border-color: #EF5350;
+    background: #FFEBEE;
+    box-shadow: 0 6px 0 #C62828;
+  }
+
+  .choice-card.correct-glow {
+    border-color: #66BB6A;
+    background: #E8F5E9;
+    box-shadow: 0 6px 0 #2E7D32;
+    transform: scale(1.04);
+  }
+
+  @keyframes shakeAnim {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    50% { transform: translateX(7px); }
+    75% { transform: translateX(-5px); }
+  }
+
+  .choice-art {
+    width: 78px;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .choice-label {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #37474F;
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  /* LAYAR SELESAI */
+  .result-card {
+    background: linear-gradient(180deg, #FFF8E1 0%, #FFE0B2 100%);
+    border: 6px solid #FF9800;
+    border-radius: 32px;
+    padding: 24px 20px;
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 10px 0 #E65100, 0 16px 28px rgba(0,0,0,0.25);
+  }
+
+  .stars-row {
+    display: flex;
+    gap: 10px;
+    font-size: 46px;
+  }
+
+  .result-title {
+    font-size: 26px;
+    font-weight: 900;
+    color: #E65100;
+    text-align: center;
+  }
+
+  .score-board {
+    width: 100%;
+    background: #FFFFFF;
+    border-radius: 22px;
+    border: 3px solid #FFB74D;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 17px;
+    font-weight: 900;
+    color: #4E342E;
+    border-bottom: 2px dashed #FFE0B2;
+    padding-bottom: 8px;
+  }
+
+  .score-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .score-val {
+    background: #FFF3E0;
+    border: 2px solid #FF9800;
+    border-radius: 12px;
+    padding: 4px 14px;
+    color: #E65100;
+    font-size: 19px;
+  }
+
+  /* Konfeti */
+  .confetti {
+    position: fixed;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    z-index: 100;
+    pointer-events: none;
+    animation: confettiFall 1.3s ease-out forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Latar Alam Multi-Habitat: Langit (Udara), Bukit Hijau (Darat), Kolam (Amfibi), Laut (Laut) -->
+<div id="world-bg">
+  <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#4FC3F7"/>
+        <stop offset="55%" stop-color="#B3E5FC"/>
+        <stop offset="100%" stop-color="#E1F5FE"/>
+      </linearGradient>
+      <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#81C784"/>
+        <stop offset="100%" stop-color="#4CAF50"/>
+      </linearGradient>
+      <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#66BB6A"/>
+        <stop offset="100%" stop-color="#2E7D32"/>
+      </linearGradient>
+      <linearGradient id="seaGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#29B6F6"/>
+        <stop offset="100%" stop-color="#0277BD"/>
+      </linearGradient>
+      <linearGradient id="pondGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#4DD0E1"/>
+        <stop offset="100%" stop-color="#00838F"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Langit -->
+    <rect width="400" height="800" fill="url(#skyGrad)"/>
+
+    <!-- Matahari -->
+    <circle cx="330" cy="85" r="38" fill="#FFF176" opacity="0.5"/>
+    <circle cx="330" cy="85" r="26" fill="#FFD54F"/>
+
+    <!-- Awan -->
+    <g fill="#FFFFFF" opacity="0.9">
+      <circle cx="75" cy="95" r="22"/><circle cx="98" cy="88" r="28"/><circle cx="124" cy="96" r="20"/>
+      <rect x="75" y="95" width="50" height="22" rx="10"/>
+      <circle cx="220" cy="145" r="18"/><circle cx="242" cy="138" r="23"/><circle cx="264" cy="146" r="17"/>
+      <rect x="220" y="145" width="45" height="18" rx="9"/>
+    </g>
+
+    <!-- Pegunungan Jauh -->
+    <path d="M-20 430 Q90 310 210 420 Q310 320 420 410 L420 600 L-20 600 Z" fill="#A5D6A7"/>
+
+    <!-- Bukit Hijau Darat -->
+    <path d="M-20 470 Q130 390 270 480 Q350 440 420 470 L420 800 L-20 800 Z" fill="url(#hillBack)"/>
+    <path d="M-20 530 Q160 470 300 560 L300 800 L-20 800 Z" fill="url(#hillFront)"/>
+
+    <!-- Pohon di Bukit Darat -->
+    <g transform="translate(32, 430)">
+      <rect x="18" y="38" width="12" height="32" rx="4" fill="#6D4C41"/>
+      <circle cx="24" cy="28" r="24" fill="#388E3C"/>
+      <circle cx="12" cy="36" r="16" fill="#43A047"/>
+      <circle cx="36" cy="36" r="16" fill="#2E7D32"/>
+    </g>
+    <g transform="translate(325, 420)">
+      <rect x="16" y="34" width="10" height="28" rx="4" fill="#6D4C41"/>
+      <circle cx="21" cy="25" r="21" fill="#43A047"/>
+      <circle cx="11" cy="32" r="14" fill="#66BB6A"/>
+    </g>
+
+    <!-- Kolam Amfibi (Kiri Bawah) -->
+    <ellipse cx="115" cy="705" rx="125" ry="58" fill="#8D6E63"/>
+    <ellipse cx="115" cy="705" rx="115" ry="50" fill="url(#pondGrad)"/>
+    <!-- Daun Teratai -->
+    <ellipse cx="75" cy="698" rx="22" ry="10" fill="#4CAF50"/>
+    <circle cx="75" cy="694" r="6" fill="#F48FB1"/>
+    <ellipse cx="155" cy="715" rx="20" ry="9" fill="#66BB6A"/>
+    <!-- Rumput Ilalang -->
+    <path d="M22 685 Q15 650 8 635 M28 685 Q28 645 26 628 M34 685 Q42 652 48 638" stroke="#2E7D32" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+    <!-- Pesisir & Laut (Kanan Bawah) -->
+    <path d="M235 800 Q255 635 410 610 L410 800 Z" fill="#FFE082"/>
+    <path d="M265 800 Q285 655 410 635 L410 800 Z" fill="url(#seaGrad)"/>
+    <!-- Ombak & Karang Kecil -->
+    <path d="M295 690 Q320 680 345 690 T395 690" stroke="#B3E5FC" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M310 735 Q335 725 360 735 T405 735" stroke="#B3E5FC" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="355" cy="770" r="14" fill="#FF7043"/>
+    <circle cx="372" cy="775" r="10" fill="#FFA726"/>
+  </svg>
+</div>
+
+<!-- Kontainer UI Game -->
+<div id="app">
+
+  <!-- 1. LAYAR PEMBUKAAN -->
+  <section id="screen-start" class="screen active">
+    <div class="top-controls">
+      <div class="badge-pill">Usia 5–6 Tahun</div>
+      <button type="button" class="icon-btn" id="btn-sound-start" aria-label="Suara">🔊</button>
+    </div>
+
+    <div class="start-center">
+      <div class="title-card">
+        <div class="title-sub">Permainan Edukatif Digital</div>
+        <h1 class="title-main">MENCOCOKKAN BENTUK HEWAN</h1>
+        <div class="habitat-chips">
+          <span class="chip darat">🌿 Darat</span>
+          <span class="chip udara">☁️ Udara</span>
+          <span class="chip amfibi">🐸 Amfibi</span>
+          <span class="chip laut">🌊 Laut</span>
+        </div>
+      </div>
+
+      <div class="preview-box" id="start-preview"></div>
+
+      <button type="button" class="btn-play" id="btn-start-game">▶ MULAI BERMAIN</button>
+    </div>
+
+    <div class="footer-note">
+      Amati bayangan hitamnya, lalu sentuh gambar hewan yang sesuai!
+    </div>
+  </section>
+
+  <!-- 2. LAYAR BERMAIN -->
+  <section id="screen-game" class="screen">
+    <div class="top-controls">
+      <button type="button" class="icon-btn" id="btn-home" aria-label="Menu">🏠</button>
+      <div class="game-stats">
+        <div class="stat-pill" id="stat-progress">1 / 10</div>
+        <div class="stat-pill" id="stat-timer">⏱ 00:00</div>
+      </div>
+      <button type="button" class="icon-btn" id="btn-sound-game" aria-label="Suara">🔊</button>
+    </div>
+
+    <div class="silhouette-stage">
+      <span class="habitat-tag" id="habitat-badge">🌿 Darat</span>
+      <button type="button" class="btn-speak" id="btn-repeat-voice">🔊 Dengar</button>
+      <div class="silhouette-box" id="silhouette-display"></div>
+    </div>
+
+    <div class="feedback-banner" id="feedback-text">
+      Hewan apakah bayangan ini?
+    </div>
+
+    <div class="choices-grid" id="choices-container"></div>
+  </section>
+
+  <!-- 3. LAYAR SELESAI -->
+  <section id="screen-end" class="screen">
+    <div class="top-controls">
+      <div class="badge-pill">Selesai Bermain!</div>
+      <button type="button" class="icon-btn" id="btn-sound-end" aria-label="Suara">🔊</button>
+    </div>
+
+    <div class="result-card">
+      <div class="stars-row" id="end-stars">⭐⭐⭐</div>
+      <h2 class="result-title">HEBAT SEKALI!</h2>
+
+      <div class="score-board">
+        <div class="score-row">
+          <span>💎 SKOR</span>
+          <span class="score-val" id="end-score">10</span>
+        </div>
+        <div class="score-row">
+          <span>⚡ TERTINGGI</span>
+          <span class="score-val" id="end-high">10</span>
+        </div>
+        <div class="score-row">
+          <span>⏱ WAKTU</span>
+          <span class="score-val" id="end-time">00:45</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-play" id="btn-restart">🔄 ULANGI</button>
+    </div>
+
+    <div class="footer-note">
+      Ajak anak menyebutkan kembali nama hewan dan tempat tinggalnya!
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function() {
+  // Data 12 Hewan Lintas Habitat (Darat, Udara, Amfibi, Laut)
+  var ANIMALS = [
+    {
+      id: 'gajah',
+      name: 'Gajah',
+      habitat: 'Darat',
+      habitatIcon: '🌿 Darat',
+      habitatColor: '#43A047',
+      draw: function(isSil) {
+        var fill = isSil ? '#111111' : '#90A4AE';
+        var dark = isSil ? '#111111' : '#607D8B';
+        var ear = isSil ? '#111111' : '#B0BEC5';
+        var eye = isSil ? '#111111' : '#FFFFFF';
+        var pupil = isSil ? '#111111' : '#1A237E';
+        var tusk = isSil ? '#111111' : '#FFFDE7';
+        return '<svg viewBox="0 0 120 120" width="100%" height="100%">' +
+          '<rect x="34" y="72" width="14" height="30" rx="6" fill="' + dark + '"/>' +
+          '<rect x="66" y="72" width="14" height="30" rx="6" fill="' + dark + '"/>' +
+          '<ellipse cx="58" cy="62" rx="32" ry="24" fill="' + fill + '"/>' +
+          '<circle cx="84" cy="52" r="20" fill="' + fill + '"/>' +
+          '<ellipse cx="70" cy="52" rx="13" ry="18" fill="' + ear + '"/>' +
+          '<path d="M98 54 Q114 56 110 78 Q108 88 99 84 Q95 81 98 76 Q102 74 101 66 Q98 62 92 62 Z" fill="' + fill + '"/>' +
+          '<path d="M95 65 Q107 69 105 75 Q97 73 93 69 Z" fill="' + tusk + '"/>' +
+          '<circle cx="89" cy="46" r="4" fill="' + eye + '"/>' +
+          '<circle cx="90" cy="46" r="2" fill="' + pupil + '"/>' +
+          '<path d="M26 56 Q16 64 20 74" stroke="' + dark + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+        '</svg>';
+      }
+    },
+    {
+      id: 'jerapah',
+      name: 'Jerapah',
+      habitat: 'Darat',
+      habitatIcon: '🌿 Darat',
+      habitatColor: '#43A047',
+      draw: function(isSil) {
+        var body = isSil ? '#111111' : '#FFD54F';
+        var spot = isSil ? '#111111' : '#D84315';
+        var horn = isSil ? '#111111' : '#6D4C41';
+        var eye = isSil ? '#111111' : '#212121';
+        return '<svg viewBox="0 0 120 120" width="100%" height="100%">' +
+          '<rect x="38" y="76" width="8" height="32" rx="4" fill="' + body + '"/>' +
+          '<rect x="64" y="76" width="8" height="32" rx="4" fill="' + body + '"/>' +
+          '<ellipse cx="54" cy="72" rx="22" ry="15" fill="' + body + '"/>' +
+          '<path d="M64 68 L72 24 L82 26 L75 72 Z" fill="' + body + '"/>' +
+          '<ellipse cx="82" cy="24" rx="13" ry="9" fill="' + body + '"/>' +
+          '<line x1="76" y1="16" x2="74" y2="8" stroke="' + horn + '" stroke-width="3" stroke-linecap="round"/>' +
+          '<line x1="84" y1="16" x2="85" y2="8" stroke="' + horn + '" stroke-width="3" stroke-linecap="round"/>' +
+          '<circle cx="74" cy="8" r="3" fill="' + horn + '"/>' +
+          '<circle cx="85" cy="8" r="3" fill="' + horn + '"/>' +
+          '<circle cx="50" cy="70" r="4" fill="' + spot + '"/>' +
+          '<circle cx="62" cy="73" r="3.5" fill="' + spot + '"/>' +
+          '<circle cx="72" cy="52" r="3.5" fill="' + spot + '"/>' +
+          '<circle cx="75" cy="38" r="3" fill="' + spot + '"/>' +
+          '<circle cx="85" cy="22" r="2.5" fill="' + eye + '"/>' +
+        '</svg>';
+      }
+    },
+    {
+      id: 'singa',
+      name: 'Singa',
+      habitat: 'Darat',
+      habitatIcon: '🌿 Darat',
+      habitatColor: '#43A047',
+      draw: function(isSil) {
+        var mane = isSil ? '#111111' : '#E65100';
+        var face = isSil ? '#111111' : '#FFB74D';
+        var nose = isSil ? '#111111' : '#4E342E';
+        var eye = isSil ? '#111111' : '#212121';
+        return '<svg viewBox="0 0 120 120" width="100%" height="100%">' +
+          '<rect x="34" y="76" width="12" height="28" rx="6" fill="' + face + '"/>' +
+          '<rect x="64" y="76" width="12" height="28" rx="6" fill="' + face + '"/>' +
+          '<ellipse cx="54" cy="72" rx="26" ry="18" fill="' + face + '"/>' +
+          '<path d="M28 66 Q14 56 18 44" stroke="' + face + '" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="18" cy="43" r="6" fill="' + mane + '"/>' +
+          '<circle cx="76" cy="48" r="26" fill="' + mane + '"/>' +
+          '<circle cx="76" cy="48" r="17" fill="' + face + '"/>' +
+          '<circle cx="70" cy="44" r="2.5" fill="' + eye + '"/>' +
+          '<circle cx="82" cy="44" r="2.5" fill="' + eye + '"/>' +
+          '<polygon points="73,50 79,50 76,55" fill="' + nose + '"/>' +
+        '</svg>';
+      }
+    },
+    {
+      id: 'kelinci',
+      name: 'Kelinci',
+      habitat: 'Darat',
+      habitatIcon: '🌿 Darat',
+      habitatColor: '#43A047',
+      draw: function(isSil) {
+        var fur = isSil ? '#111111' : '#F5F5F5';
+        var stroke = isSil ? '#111111' : '#BDBDBD';
+        var earIn = isSil ? '#111111' : '#F48FB1';
+        var eye = isSil ? '#111111' : '#212121';
+        return '<svg viewBox="0 0 120 120" width="100%" height="100%">' +
+          '<ellipse cx="52" cy="18" rx="7" ry="22" transform="rotate(-12 52 18)" fill="' + fur + '" stroke="' + stroke + '" stroke-width="2"/>' +
+          '<ellipse cx="52" cy="18" rx="3.5" ry="15" transform="rotate(-12 52 18)" fill="' + earIn + '"/>' +
+          '<ellipse cx="68" cy="18" rx="7" ry="22" transform="rotate(12 68 18)" fill="' + fur + '" stroke="' + stroke + '" stroke-width="2"/>' +
+          '<ellipse cx="68" cy="18" rx="3.5" ry="15" transform="rotate(12 68 18)" fill="' + earIn + '"/>' +
+          '<circle cx="34" cy="84" r="9" fill="' + fur + '" stroke="' + stroke + '" stroke-width="2"/>' +
+          '<ellipse cx="56" cy="78" rx="22" ry="20" fill="' + fur + '" stroke="' + stroke + '" stroke-width="2"/>' +
+          '<circle cx="62" cy="48" r="18" fill="' + fur + '" stroke="' + stroke + '" stroke-width="2"/>' +
+          '<ellipse cx="64" cy="96" rx="14" ry="7" fill="' + fur + '" stroke="' + stroke + '" stroke-width="2"/>' +
+          '<circle cx="68" cy="45" r="2.8" fill="' + eye + '"/>' +
+          '<circle cx="77" cy="50" r="3" fill="' + earIn + '"/>' +
+        '</svg>';
+      }
+    },
+    {
+      id: 'burung_hantu',
+      name: 'Burung Hantu',
+      habitat: 'Udara',
+      habitatIcon: '☁️ Udara',
+      habitatColor: '#039BE5',
+      draw: function(isSil) {
+        var body = isSil ? '#111111' : '#8D6E63';
+        var belly = isSil ? '#111111' : '#D7CCC8';
+        var eye = isSil ? '#111111' : '#FFF176';
+        var pupil = isSil ? '#111111' : '#212121';
+        var beak = isSil ? '#111111' : '#FF9800';
+        return '<svg viewBox="0 0 120 120" width="100%" height="100%">' +
+          '<polygon points="34,26 44,14 52,28" fill="' + body + '"/>' +
+          '<polygon points="86,26 76,14 68,28" fill="' + body + '"/>' +
+          '<ellipse cx="60" cy="62" rx="32" ry="38" fill="' + body + '"/>' +
+          '<ellipse cx="60" cy="72" rx="20" ry="24" fill="' + belly + '"/>' +
+          '<ellipse cx="26" cy="64" rx="10" ry="22" transform="rotate(15 26 64)" fill="' + body + '"/>' +
+          '<ellipse cx="94" cy="64" rx="10" ry="22" transform="rotate(-15 94 64)" fill="' + body + '"/>' +
+          '<circle cx="48" cy="44" r="11" fill="' + eye + '"/>' +
+          '<circle cx="72" cy="44" r="11" fill="' + eye + '"/>' +
+          '<circle cx="48" cy="44" r="5" fill="' + pupil + '"/>' +
+          '<circle cx="72" cy="44" r="5" fill="' + pupil + '"/>' +
+          '<polygon points="55,50 65,50 60,60" fill="' + beak + '"/>' +
+          '<ellipse cx="48" cy="101" rx="8" ry="4" fill="' + beak + '"/>' +
+          '<ellipse cx="72" cy="101" rx="8" ry="4" fill="' + beak + '"/>' +
+        '</svg>';
+      }
+    },
+    {
+      id: 'kupu_kupu',
+      name: 'Kupu-Kupu',
+      habitat: 'Udara',
+      habitatIcon: '☁️ Udara',
+      habitatColor: '#039BE5',
+      draw: function(isSil) {
+        var wing1 = isSil ? '#111111' : '#FF7043';
+        var wing2 = isSil ? '#111111' : '#FFCA28';
+        var dot = isSil ? '#111111' : '#FFFDE7';
+        var body = isSil ? '#111111' : '#4E342E';
+        return '<svg viewBox="0 0 120 120" width="100%" height="100%">' +
+          '<path d="M56 32 Q42 14 34 18" stroke="' + body + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+          '<path d="M64 32 Q78 14 86 18" stroke="' + body + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="36" cy="44" rx="24" ry="20" transform="rotate(-20 36 44)" fill="' + wing1 + '"/>' +
+          '<ellipse cx="84" cy="44" rx="24" ry="20" transform="rotate(20 84 44)" fill="' + wing1 + '"/>' +
+          '<ellipse cx="38" cy="76" rx="19" ry="16" transform="rotate(20 38 76)" fill="' + wing2 + '"/>' +
+          '<ellipse cx="82" cy="76" rx="19" ry="16" transform="rotate(-20 82 76)" fill="' + wing2 + '"/>' +
+          '<circle cx="34" cy="42" r="6" fill="' + dot + '"/>' +
+          '<circle cx="86" cy="42" r="6" fill="' + dot + '"/>' +
+          '<rect x="55" y="30" width="10" height="62" rx="5" fill="' + body + '"/>' +
+        '</svg>';
+      }
+    },
+    {
+      id: 'elang',
+      name: 'Burung Elang',
+      habitat: 'Udara',
+      habitatIcon: '☁️ Udara',
+      habitatColor: '#039BE5',
+      draw: function(isSil) {
+        var wing = isSil ? '#111111' : '#6D4C41';
+        var head = isSil ? '#111111' : '#FFFFFF';
+        var beak = isSil ? '#111111' : '#FFB300';
+        var eye = isSil ? '#111111' : '#212121';
+        return '<svg viewBox="0 0 120 120" width="100%" height="100%">' +
+          '<path d="M60 54 Q26 24 8 44 Q24 62 52 68 Z" fill="' + wing + '"/>' +
+          '<path d="M60 54 Q94 24 112 44 Q96 62 68 68 Z" fill="' + wing + '"/>' +
+          '<polygon points="48,78 72,78 60,104" fill="' + head + '"/>' +
+          '<ellipse cx="60" cy="64" rx="14" ry="22" fill="' + wing + '"/>' +
+          '<circle cx="60" cy="42" r="13" fill="' + head + '"/>' +
+          '<path d="M56 44 Q68 44 72 52 Q60 52 55 48 Z" fill="' + beak + '"/>' +
+          '<circle cx="57" cy="40" r="2.5" fill="' + eye + '"/>' +
+        '</svg>';
+      }
+    },
+    {
+      id: 'katak',
+      name: 'Katak',
+      habitat: 'Amfibi',
+      habitatIcon: '🐸 Amfibi',
+      habitatColor: '#00897B',
+      draw: function(isSil) {
+        var green = isSil ? '#111111' : '#66BB6A';
+        var belly = isSil ? '#111111' : '#C8E6C9';
+        var eye = isSil ? '#111111' : '#FFFFFF';
+        var pupil = isSil ? '#111111' : '#1B5E20';
+        return '<svg viewBox="0 0 120 120" width="100%" height="100%">' +
+          '<ellipse cx="28" cy="84" rx="14" ry="18" transform="rotate(-25 28 84)" fill="' + green + '"/>' +
+          '<ellipse cx="92" cy="84" rx="14" ry="18" transform="rotate(25 92 84)" fill="' + green + '"/>' +
+          '<ellipse cx="60" cy="70" rx="34" ry="28" fill="' + green + '"/>' +
+          '<ellipse cx="60" cy="76" rx="22" ry="18" fill="' + belly + '"/>' +
+          '<circle cx="42" cy="38" r="12" fill="' + green + '"/>' +
+          '<circle cx="78" cy="38" r="12" fill="' + green + '"/>' +
+          '<circle cx="42" cy="38" r="7" fill="' + eye + '"/>' +
+          '<circle cx="78" cy="38" r="7" fill="' + eye + '"/>' +
+          '<circle cx="42" cy="38" r="3.5" fill="' + pupil + '"/>' +
+          '<circle cx="78" cy="38" r="3.5" fill="' + pupil + '"/>' +
+          '<path d="M44 58 Q60 68 76 58" stroke="' + pupil + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+        '</svg>';
+      }
+    },
+    {
+      id: 'axolotl',
+      name: 'Axolotl',
+      habitat: 'Amfibi',
+      habitatIcon: '🐸 Amfibi',
+      habitatColor: '#00897B',
+      draw: function(isSil) {
+        var pink = isSil ? '#111111' : '#F48FB1';
+        var gill = isSil ? '#111111' : '#E91E63';
+        var eye = isSil ? '#111111' : '#212121';
+        return '<svg viewBox="0 0 120 120" width="100%" height="100%">' +
+          '<path d="M22 36 L38 46 M18 48 L36 52 M22 60 L38 58" stroke="' + gill + '" stroke-width="5" stroke-linecap="round"/>' +
+          '<path d="M98 36 L82 46 M102 48 L84 52 M98 60 L82 58" stroke="' + gill + '" stroke-width="5" stroke-linecap="round"/>' +
+          '<path d="M52 72 Q42 96 66 106 Q72 90 68 72 Z" fill="' + pink + '"/>' +
+          '<ellipse cx="60" cy="74" rx="18" ry="22" fill="' + pink + '"/>' +
+          '<ellipse cx="60" cy="48" rx="26" ry="20" fill="' + pink + '"/>' +
+          '<circle cx="48" cy="46" r="3.5" fill="' + eye + '"/>' +
+          '<circle cx="72" cy="46" r="3.5" fill="' + eye + '"/>' +
+          '<path d="M54 54 Q60 59 66 54" stroke="' + eye + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+        '</svg>';
+      }
+    },
+    {
+      id: 'gurita',
+      name: 'Gurita',
+      habitat: 'Laut',
+      habitatIcon: '🌊 Laut',
+      habitatColor: '#1E88E5',
+      draw: function(isSil) {
+        var body = isSil ? '#111111' : '#AB47BC';
+        var eye = isSil ? '#111111' : '#FFFFFF';
+        var pupil = isSil ? '#111111' : '#212121';
+        return '<svg viewBox="0 0 120 120" width="100%" height="100%">' +
+          '<path d="M36 66 Q18 76 22 96 Q25 104 32 98 Q36 86 44 74" fill="' + body + '"/>' +
+          '<path d="M48 70 Q38 88 44 104 Q48 110 53 102 Q55 88 56 74" fill="' + body + '"/>' +
+          '<path d="M72 70 Q82 88 76 104 Q72 110 67 102 Q65 88 64 74" fill="' + body + '"/>' +
+          '<path d="M84 66 Q102 76 98 96 Q95 104 88 98 Q84 86 76 74" fill="' + body + '"/>' +
+          '<circle cx="60" cy="46" r="28" fill="' + body + '"/>' +
+          '<circle cx="50" cy="48" r="6" fill="' + eye + '"/>' +
+          '<circle cx="70" cy="48" r="6" fill="' + eye + '"/>' +
+          '<circle cx="50" cy="48" r="3" fill="' + pupil + '"/>' +
+          '<circle cx="70" cy="48" r="3" fill="' + pupil + '"/>' +
+        '</svg>';
+      }
+    },
+    {
+      id: 'penyu',
+      name: 'Penyu',
+      habitat: 'Laut',
+      habitatIcon: '🌊 Laut',
+      habitatColor: '#1E88E5',
+      draw: function(isSil) {
+        var shell = isSil ? '#111111' : '#2E7D32';
+        var skin = isSil ? '#111111' : '#81C784';
+        var eye = isSil ? '#111111' : '#212121';
+        return '<svg viewBox="0 0 120 120" width="100%" height="100%">' +
+          '<ellipse cx="34" cy="44" rx="18" ry="8" transform="rotate(-35 34 44)" fill="' + skin + '"/>' +
+          '<ellipse cx="86" cy="44" rx="18" ry="8" transform="rotate(35 86 44)" fill="' + skin + '"/>' +
+          '<ellipse cx="38" cy="84" rx="14" ry="7" transform="rotate(35 38 84)" fill="' + skin + '"/>' +
+          '<ellipse cx="82" cy="84" rx="14" ry="7" transform="rotate(-35 82 84)" fill="' + skin + '"/>' +
+          '<circle cx="60" cy="24" r="12" fill="' + skin + '"/>' +
+          '<ellipse cx="60" cy="64" rx="28" ry="32" fill="' + shell + '"/>' +
+          '<circle cx="55" cy="20" r="2.2" fill="' + eye + '"/>' +
+          '<circle cx="65" cy="20" r="2.2" fill="' + eye + '"/>' +
+        '</svg>';
+      }
+    },
+    {
+      id: 'hiu',
+      name: 'Ikan Hiu',
+      habitat: 'Laut',
+      habitatIcon: '🌊 Laut',
+      habitatColor: '#1E88E5',
+      draw: function(isSil) {
+        var body = isSil ? '#111111' : '#42A5F5';
+        var belly = isSil ? '#111111' : '#E3F2FD';
+        var eye = isSil ? '#111111' : '#212121';
+        return '<svg viewBox="0 0 120 120" width="100%" height="100%">' +
+          '<polygon points="54,38 66,14 74,40" fill="' + body + '"/>' +
+          '<polygon points="22,60 6,42 12,60 6,78" fill="' + body + '"/>' +
+          '<path d="M18 60 Q48 34 108 58 Q86 80 18 60 Z" fill="' + body + '"/>' +
+          '<path d="M36 62 Q70 76 105 59 Q74 68 36 62 Z" fill="' + belly + '"/>' +
+          '<polygon points="62,66 52,86 72,68" fill="' + body + '"/>' +
+          '<circle cx="92" cy="54" r="3" fill="' + eye + '"/>' +
+        '</svg>';
+      }
+    }
+  ];
+
+  // Variabel State Permainan
+  var soundEnabled = true;
+  var quizList = [];
+  var currentIndex = 0;
+  var score = 0;
+  var highScore = 0;
+  var secondsElapsed = 0;
+  var timerInterval = null;
+  var isTransitioning = false;
+
+  try {
+    var saved = localStorage.getItem('hewan_bentuk_highscore');
+    if (saved) highScore = parseInt(saved, 10) || 0;
+  } catch (e) {}
+
+  // Audio & Suara Aman
+  function playTone(freq, type, duration) {
+    if (!soundEnabled) return;
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function speakText(text) {
+    if (!soundEnabled) return;
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        var utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'id-ID';
+        utter.rate = 0.95;
+        utter.pitch = 1.1;
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (e) {}
+  }
+
+  function updateSoundButtons() {
+    var icon = soundEnabled ? '🔊' : '🔇';
+    var ids = ['btn-sound-start', 'btn-sound-game', 'btn-sound-end'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el) el.textContent = icon;
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    updateSoundButtons();
+    if (soundEnabled) playTone(520, 'sine', 0.15);
+  }
+
+  // Navigasi Layar Mutlak
+  function showScreen(screenId) {
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) {
+      screens[i].classList.remove('active');
+      screens[i].style.display = 'none';
+    }
+    var target = document.getElementById(screenId);
+    if (target) {
+      target.classList.add('active');
+      target.style.display = 'flex';
+    }
+  }
+
+  // Utilitas Acak
+  function shuffleArray(arr) {
+    var copy = arr.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = temp;
+    }
+    return copy;
+  }
+
+  function formatTime(sec) {
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function spawnConfetti() {
+    var colors = ['#FF5252', '#FFD740', '#69F0AE', '#40C4FF', '#E040FB'];
+    for (var i = 0; i < 24; i++) {
+      var div = document.createElement('div');
+      div.className = 'confetti';
+      div.style.left = Math.random() * 100 + 'vw';
+      div.style.top = '-10px';
+      div.style.backgroundColor = colors[i % colors.length];
+      div.style.animationDuration = (0.9 + Math.random() * 0.7) + 's';
+      document.body.appendChild(div);
+      (function(el) {
+        setTimeout(function() {
+          if (el && el.parentNode) el.parentNode.removeChild(el);
+        }, 1600);
+      })(div);
+    }
+  }
+
+  // Mulai Permainan
+  function startGame() {
+    if (timerInterval) clearInterval(timerInterval);
+    quizList = shuffleArray(ANIMALS).slice(0, 10);
+    currentIndex = 0;
+    score = 0;
+    secondsElapsed = 0;
+    isTransitioning = false;
+
+    document.getElementById('stat-timer').textContent = '⏱ 00:00';
+    showScreen('screen-game');
+    playTone(587.33, 'triangle', 0.2);
+
+    timerInterval = setInterval(function() {
+      secondsElapsed++;
+      document.getElementById('stat-timer').textContent = '⏱ ' + formatTime(secondsElapsed);
+    }, 1000);
+
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    isTransitioning = false;
+    var currentAnimal = quizList[currentIndex];
+    document.getElementById('stat-progress').textContent = (currentIndex + 1) + ' / ' + quizList.length;
+
+    var badge = document.getElementById('habitat-badge');
+    badge.textContent = currentAnimal.habitatIcon;
+    badge.style.backgroundColor = currentAnimal.habitatColor;
+
+    var silBox = document.getElementById('silhouette-display');
+    silBox.classList.remove('revealed');
+    silBox.innerHTML = currentAnimal.draw(true);
+
+    var fb = document.getElementById('feedback-text');
+    fb.className = 'feedback-banner';
+    fb.textContent = 'Hewan apakah bayangan ini?';
+
+    // Siapkan 3 Pilihan (1 benar + 2 pengecoh)
+    var distractors = shuffleArray(ANIMALS.filter(function(a) {
+      return a.id !== currentAnimal.id;
+    })).slice(0, 2);
+
+    var options = shuffleArray([currentAnimal, distractors[0], distractors[1]]);
+    var container = document.getElementById('choices-container');
+    container.innerHTML = '';
+
+    for (var i = 0; i < options.length; i++) {
+      (function(opt) {
+        var card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'choice-card';
+        card.innerHTML =
+          '<div class="choice-art">' + opt.draw(false) + '</div>' +
+          '<div class="choice-label">' + opt.name + '</div>';
+
+        card.addEventListener('click', function() {
+          handleChoice(opt, card);
+        });
+        container.appendChild(card);
+      })(options[i]);
+    }
+
+    speakText('Hewan apakah bayangan ini?');
+  }
+
+  function handleChoice(selected, cardEl) {
+    if (isTransitioning) return;
+    var currentAnimal = quizList[currentIndex];
+    var fb = document.getElementById('feedback-text');
+
+    if (selected.id === currentAnimal.id) {
+      isTransitioning = true;
+      score++;
+      cardEl.classList.add('correct-glow');
+
+      var silBox = document.getElementById('silhouette-display');
+      silBox.innerHTML = currentAnimal.draw(false);
+      silBox.classList.add('revealed');
+
+      fb.className = 'feedback-banner correct';
+      fb.textContent = 'Benar! Ini ' + currentAnimal.name + ' (Hewan ' + currentAnimal.habitat + ')';
+
+      playTone(659.25, 'sine', 0.15);
+      setTimeout(function() { playTone(880, 'sine', 0.25); }, 140);
+      spawnConfetti();
+      speakText('Hebat! Ini adalah ' + currentAnimal.name + ', hewan ' + currentAnimal.habitat);
+
+      setTimeout(function() {
+        currentIndex++;
+        if (currentIndex < quizList.length) {
+          renderQuestion();
+        } else {
+          finishGame();
+        }
+      }, 1700);
+    } else {
+      cardEl.classList.remove('wrong-shake');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('wrong-shake');
+
+      fb.className = 'feedback-banner wrong';
+      fb.textContent = 'Belum tepat, yuk amati lagi bentuknya!';
+      playTone(220, 'sawtooth', 0.22);
+      speakText('Coba amati lagi bentuk bayangannya ya!');
+    }
+  }
+
+  function finishGame() {
+    if (timerInterval) clearInterval(timerInterval);
+    if (score > highScore) {
+      highScore = score;
+      try {
+        localStorage.setItem('hewan_bentuk_highscore', String(highScore));
+      } catch (e) {}
+    }
+
+    document.getElementById('end-score').textContent = score + ' / ' + quizList.length;
+    document.getElementById('end-high').textContent = highScore;
+    document.getElementById('end-time').textContent = formatTime(secondsElapsed);
+
+    showScreen('screen-end');
+    spawnConfetti();
+    playTone(523.25, 'triangle', 0.18);
+    setTimeout(function() { playTone(659.25, 'triangle', 0.18); }, 160);
+    setTimeout(function() { playTone(783.99, 'triangle', 0.3); }, 320);
+    speakText('Hore! Permainan selesai. Kamu hebat sekali!');
+  }
+
+  // Inisialisasi Pratinjau Awal & Event Listener
+  var startPreview = document.getElementById('start-preview');
+  if (startPreview) {
+    startPreview.innerHTML = ANIMALS[0].draw(true);
+  }
+
+  document.getElementById('btn-start-game').addEventListener('click', startGame);
+  document.getElementById('btn-restart').addEventListener('click', startGame);
+  document.getElementById('btn-home').addEventListener('click', function() {
+    if (timerInterval) clearInterval(timerInterval);
+    showScreen('screen-start');
+  });
+
+  document.getElementById('btn-repeat-voice').addEventListener('click', function() {
+    speakText('Hewan apakah bayangan ini?');
+  });
+
+  document.getElementById('btn-sound-start').addEventListener('click', toggleSound);
+  document.getElementById('btn-sound-game').addEventListener('click', toggleSound);
+  document.getElementById('btn-sound-end').addEventListener('click', toggleSound);
+})();
+</script>
+</body>
+</html>
